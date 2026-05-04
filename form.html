@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>בדיקה ויזואלית – חשמל</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;600;700;900&display=swap');
+:root{--bg:#0d1117;--card:#161b22;--card2:#1c2230;--border:#30363d;--accent:#f0a500;--accent2:#e05c2a;--ok:#3fb950;--warn:#d29922;--danger:#f85149;--text:#e6edf3;--muted:#7d8590;--r:10px;}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+body{font-family:'Heebo',sans-serif;background:var(--bg);color:var(--text);font-size:14px;padding-bottom:90px;}
+.header{background:var(--card);border-bottom:2px solid var(--accent);padding:14px 16px 12px;position:sticky;top:0;z-index:200;box-shadow:0 2px 16px rgba(0,0,0,.6);}
+.hrow{display:flex;align-items:center;gap:10px;}
+.hico{width:40px;height:40px;background:var(--accent);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:21px;flex-shrink:0;}
+.htitle{font-size:15px;font-weight:900;line-height:1.2;}
+.hsub{font-size:10px;color:var(--muted);margin-top:2px;}
+.pbar{height:4px;background:var(--border);border-radius:99px;overflow:hidden;margin-top:10px;}
+.pfill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--accent2),var(--accent));transition:width .4s;width:0%;}
+.ptxt{font-size:10px;color:var(--muted);margin-top:4px;}
+.wrap{max-width:700px;margin:0 auto;padding:12px;}
+.steps{display:flex;gap:5px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px;scrollbar-width:none;}
+.steps::-webkit-scrollbar{display:none;}
+.sdot{display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;min-width:48px;}
+.scirc{width:32px;height:32px;border-radius:50%;border:2px solid var(--border);background:var(--card);display:flex;align-items:center;justify-content:center;font-size:13px;transition:all .2s;}
+.sdot.active .scirc{border-color:var(--accent);background:rgba(240,165,0,.12);}
+.sdot.done .scirc{border-color:var(--ok);background:rgba(63,185,80,.1);}
+.slbl{font-size:9px;color:var(--muted);text-align:center;white-space:nowrap;}
+.sdot.active .slbl{color:var(--accent);font-weight:800;}
+.sdot.done .slbl{color:var(--ok);}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:16px;margin-bottom:12px;}
+.ctitle{font-size:13px;font-weight:800;margin-bottom:12px;display:flex;align-items:center;gap:8px;padding-bottom:10px;border-bottom:1px solid var(--border);}
+.f{margin-bottom:12px;}.f:last-child{margin-bottom:0;}
+.lbl{display:block;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px;}
+.req{color:var(--danger);}
+input[type=text],input[type=date],select,textarea{width:100%;background:var(--bg);border:1.5px solid var(--border);border-radius:8px;color:var(--text);font-family:'Heebo',sans-serif;font-size:14px;padding:9px 11px;outline:none;transition:border-color .2s;-webkit-appearance:none;}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);}
+textarea{resize:vertical;min-height:65px;line-height:1.5;}
+select option{background:var(--card);}
+.r2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.cl{display:flex;flex-direction:column;gap:7px;}
+.ci{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;background:var(--bg);border:1.5px solid var(--border);border-radius:8px;cursor:pointer;transition:all .15s;user-select:none;}
+.ci:active{transform:scale(.98);}
+.ci.on{border-color:var(--ok);background:rgba(63,185,80,.06);}
+.ci.on .cb{background:var(--ok);border-color:var(--ok);}
+.ci.on .cb::after{opacity:1;}
+.cb{width:22px;height:22px;min-width:22px;border:2px solid var(--border);border-radius:6px;position:relative;transition:all .15s;margin-top:1px;}
+.cb::after{content:'✓';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;color:#fff;font-weight:900;opacity:0;transition:opacity .1s;}
+.cit{font-size:13px;line-height:1.4;flex:1;}
+.rtag{font-size:10px;color:var(--accent);background:rgba(240,165,0,.1);padding:3px 8px;border-radius:4px;margin-top:8px;display:inline-block;}
+.info-item{display:flex;align-items:flex-start;gap:8px;padding:8px 12px;background:rgba(88,166,255,.05);border:1px solid rgba(88,166,255,.15);border-radius:8px;font-size:12px;color:var(--muted);margin-bottom:7px;}
+.photo-section{margin-top:12px;border-top:1px solid var(--border);padding-top:12px;}
+.photo-section-title{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;display:flex;align-items:center;gap:6px;}
+.photo-section-title .badge{background:var(--accent);color:#000;font-size:10px;font-weight:800;padding:1px 7px;border-radius:99px;}
+.photo-btns{display:flex;gap:8px;}
+.photo-btn{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:10px 8px;background:var(--bg);border:1.5px solid var(--border);border-radius:8px;cursor:pointer;font-size:12px;font-weight:800;color:var(--muted);transition:all .2s;font-family:'Heebo',sans-serif;-webkit-appearance:none;}
+.photo-btn:active{border-color:var(--accent);color:var(--accent);transform:scale(.97);}
+.photo-btn.cam{border-color:rgba(63,185,80,.3);color:var(--ok);}
+.photo-btn.gal{border-color:rgba(240,165,0,.3);color:var(--accent);}
+.pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px;}
+.pi{position:relative;aspect-ratio:1;border-radius:7px;overflow:hidden;border:1.5px solid var(--border);}
+.pi img{width:100%;height:100%;object-fit:cover;display:block;}
+.pdel{position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:50%;background:rgba(248,81,73,.9);color:#fff;border:none;font-size:11px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-weight:900;}
+.pcap{position:absolute;bottom:0;left:0;right:0;background:rgba(0,0,0,.75);padding:3px 5px;}
+.pcap input{width:100%;background:transparent;border:none;color:#fff;font-size:9px;font-family:'Heebo',sans-serif;outline:none;padding:0;}
+.sevrow{display:flex;gap:8px;}
+.sbtn{flex:1;padding:11px 6px;border:2px solid var(--border);border-radius:8px;background:var(--bg);color:var(--muted);font-family:'Heebo',sans-serif;font-size:12px;font-weight:800;text-align:center;cursor:pointer;transition:all .15s;line-height:1.4;}
+.sbtn:active{transform:scale(.96);}
+.sbtn.sc{border-color:var(--danger);background:rgba(248,81,73,.1);color:var(--danger);}
+.sbtn.sm{border-color:var(--warn);background:rgba(210,153,34,.1);color:var(--warn);}
+.sbtn.sl{border-color:var(--ok);background:rgba(63,185,80,.1);color:var(--ok);}
+.vcol{display:flex;flex-direction:column;gap:8px;}
+.vbtn{width:100%;padding:13px 14px;border:2px solid var(--border);border-radius:8px;background:var(--bg);color:var(--muted);font-family:'Heebo',sans-serif;font-size:13px;font-weight:800;text-align:right;cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:10px;}
+.vbtn:active{transform:scale(.99);}
+.vbtn.vo{border-color:var(--ok);background:rgba(63,185,80,.08);color:var(--ok);}
+.vbtn.vr{border-color:var(--warn);background:rgba(210,153,34,.08);color:var(--warn);}
+.vbtn.vu{border-color:var(--danger);background:rgba(248,81,73,.08);color:var(--danger);}
+.sig-wrap{border:1.5px solid var(--border);border-radius:8px;background:#fff;position:relative;overflow:hidden;height:100px;}
+.sig-wrap canvas{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair;}
+.sig-ghost{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#bbb;font-size:12px;font-family:'Heebo',sans-serif;pointer-events:none;}
+.sig-clear{position:absolute;top:5px;left:5px;background:rgba(0,0,0,.55);color:#fff;border:none;border-radius:4px;font-size:10px;padding:3px 8px;cursor:pointer;font-family:'Heebo',sans-serif;font-weight:700;}
+.navrow{display:flex;gap:10px;margin-top:4px;margin-bottom:12px;}
+.nb{flex:1;padding:13px;border:none;border-radius:8px;font-family:'Heebo',sans-serif;font-size:14px;font-weight:800;cursor:pointer;transition:all .15s;}
+.nb:active{transform:scale(.98);}
+.np{background:var(--card2);color:var(--text);}
+.nn{background:var(--accent);color:#000;}
+.bbar{position:fixed;bottom:0;left:0;right:0;padding:10px 12px 12px;background:linear-gradient(to top,var(--bg) 70%,transparent);z-index:300;}
+.ebtn{display:block;width:100%;max-width:700px;margin:0 auto;padding:15px;background:linear-gradient(135deg,var(--accent2),var(--accent));color:#000;font-family:'Heebo',sans-serif;font-size:16px;font-weight:900;border:none;border-radius:10px;cursor:pointer;box-shadow:0 4px 18px rgba(240,165,0,.35);transition:all .2s;}
+.ebtn:active{transform:scale(.98);}
+.ebtn:disabled{opacity:.5;cursor:not-allowed;}
+.toast{position:fixed;bottom:85px;left:50%;transform:translateX(-50%) translateY(8px);background:var(--card2);border:1px solid var(--border);color:var(--text);padding:9px 18px;border-radius:8px;font-size:13px;font-weight:700;opacity:0;transition:all .3s;pointer-events:none;white-space:nowrap;z-index:400;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+.page{display:none;}.page.active{display:block;}
+.declbox{background:rgba(88,166,255,.07);border:1px solid rgba(88,166,255,.18);border-radius:8px;padding:12px;font-size:12px;color:var(--muted);line-height:1.7;margin-top:10px;}
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="hrow"><div class="hico">⚡</div><div><div class="htitle">בדיקה ויזואלית – חשמל</div><div class="hsub">חוזה מנכ״ל | עיריית יהוד-מונוסון</div></div></div>
+  <div class="pbar"><div class="pfill" id="pFill"></div></div>
+  <div class="ptxt" id="pTxt">שלב 1 מתוך 6</div>
+</div>
+<div class="wrap">
+<div class="steps" id="stepsRow"></div>
+
+<!-- PAGE 0 -->
+<div class="page active" id="pg0">
+  <div class="card">
+    <div class="ctitle">🧾 פרטים כלליים</div>
+    <div class="r2">
+      <div class="f"><label class="lbl">תאריך <span class="req">*</span></label><input type="date" id="fDate"/></div>
+      <div class="f"><label class="lbl">שם הבודק <span class="req">*</span></label><input type="text" id="fInspector" placeholder="ישראל ישראלי"/></div>
+    </div>
+    <div class="f"><label class="lbl">מיקום מדויק <span class="req">*</span></label><input type="text" id="fLocation" placeholder="גן הדסה / רח' הרצל 5"/></div>
+    <div class="r2">
+      <div class="f"><label class="lbl">סוג מתקן <span class="req">*</span></label>
+        <select id="fFacility"><option value="">— בחר —</option><option>גן ילדים</option><option>בית ספר</option><option>תנועת נוער</option><option>ציבורי אחר</option><option>מוסדי</option></select>
+      </div>
+      <div class="f"><label class="lbl">גודל מתקן</label><input type="text" id="fSize" placeholder='500 מ"ר'/></div>
+    </div>
+    <div class="declbox">📋 הבדיקה בוצעה כבדיקה ויזואלית בלבד, בהתאם לדרישות חוק החשמל והנחיות חוזה מנכ״ל.</div>
+  </div>
+</div>
+
+<!-- PAGE 1 -->
+<div class="page" id="pg1">
+  <div class="card">
+    <div class="ctitle">⚡ 1. לוחות חשמל</div>
+    <div class="cl" id="cl0">
+      <div class="ci" onclick="tog(this)"><div class="cb"></div><div class="cit">לחיצה על תקינות הפחת</div></div>
+      <div class="ci" onclick="tog(this)"><div class="cb"></div><div class="cit">הלוח מותקן במקום ייעודי ונגיש</div></div>
+      <div class="ci" onclick="tog(this)"><div class="cb"></div><div class="cit">הלוח סגור ומוגן מפני מגע מקרי</div></div>
+      <div class="ci" onclick="tog(this)"><div class="cb"></div><div class="cit">שילוט זיהוי ללוח קיים וברור</div></div>
+      <div class="ci" onclick="tog(this)"><div class="cb"></div><div class="cit">אין מוליכים חשופים</div></div>
+      <div class="ci" onclick="tog(this)"><div class="cb"></div><div class="cit">חיווט מסודר ומקובע</div></div>
+      <div class="ci" onclick="tog(this)"><div class="cb"></div><div class="cit">קיום פס הארקה ופס אפס מופרדים</div></div>
+      <div class="ci" onclick="tog(this)"><div class="cb"></div><div class="cit">אין סימני התחממות / פיח / ריח חריג</div></div>
+    </div>
+    <span class="rtag">📌 תקנות החשמל – לוחות חשמל</span>
+    <div class="f" style="margin-top:12px"><label class="lbl">הערות</label><textarea id="n0" placeholder="פרט ליקויים..."></textarea></div>
+    <div class="photo-section">
+      <div class="photo-section-title">📷 תמונות <span class="badge" id="pb0">0</span></div>
+      <div class="photo-btns">
+        <label class="photo-btn cam" for="ph0c">📷 צלם</label>
+        <label class="photo-btn gal" for="ph0g">🖼 גלריה</label>
+      </div>
+      <input type="file" id="ph0c" accept="image/*" capture="environment" multiple style="display:none" data-sec="0"/>
+      <input type="file" id="ph0g" accept="image/*" multiple style="display:none" data-sec="0"/>
+      <div class="pgrid" id="pg0g"></div>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE 2 -->
+<div class="page" id="pg2">
+  <div class="card">
+    <div class="ctitle">🔌 2. נקודות צריכה (שקעים)</div>
+    <div class="cl" id="cl1">
+      <div class="ci" onclick="tog(this)"><div class="cb"></div><div class="cit">שלמות מכנית (ללא שבר/סדק)</div></div>
+      <div class="ci" onclick="tog(this)"><div class="cb"></div><div class="cit">קיבוע תקין לקיר/קופסה</div></div>
+      <div class="ci" onclick="tog(this)"><div class="cb"></div><div class="cit">קיום הארקה תקינה (ויזואלית)</div></div>
+      <div class="ci" onclick="tog(this)"><div class="cb"></div><div class="cit">התאמה לסביבה (רטובה / חיצונית – דרגת אטימות)</div></div>
+      <div class="ci" onclick="tog(this)"><div class="cb"></div><div class="cit">אין סימני התחממות או השחרה</div></div>
+    </div>
+    <div class="info-item"><span>ℹ️</span><span>שקע מותקן נמוך מ-1.8 מ' – האם קיים טריס מגן? אם לא, פרט בהערות.</span></div>
+    <span class="rtag">📌 תקנות החשמל – התקנת שקעים</span>
+    <div class="f" style="margin-top:12px"><label class="lbl">הערות</label><textarea id="n1" placeholder="פרט ליקויים..."></textarea></div>
+    <div class="photo-section">
+      <div class="photo-section-title">📷 תמונות <span class="badge" id="pb1">0</span></div>
+      <div class="photo-btns">
+        <label class="photo-btn cam" for="ph1c">📷 צלם</label>
+        <label class="photo-btn gal" for="ph1g">🖼 גלריה</label>
+      </div>
+      <input type="file" id="ph1c" accept="image/*" capture="environment" multiple style="display:none" data-sec="1"/>
+      <input type="file" id="ph1g" accept="image/*" multiple style="display:none" data-sec="1"/>
+      <div class="pgrid" id="pg1g"></div>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE 3 -->
+<div class="page" id="pg3">
+  <div class="card">
+    <div class="ctitle">💡 3. מערכות תאורה</div>
+    <div class="cl" id="cl2">
+      <div class="ci" onclick="tog(this)"><div class="cb"></div><div class="cit">גופי תאורה מקובעים כראוי</div></div>
+      <div class="ci" onclick="tog(this)"><div class="cb"></div><div class="cit">התאמה לסוג הסביבה (IP, חוץ/פנים)</div></div>
+      <div class="ci" onclick="tog(this)"><div class="cb"></div><div class="cit">חיווט מוסתר/מוגן</div></div>
+      <div class="ci" onclick="tog(this)"><div class="cb"></div><div class="cit">קיום תאורת חירום (אם נדרש לפי ייעוד המבנה)</div></div>
+      <div class="ci" onclick="tog(this)"><div class="cb"></div><div class="cit">אין סימני נזק או התחממות</div></div>
+    </div>
+    <span class="rtag">📌 תקנות + בטיחות מבנים ציבוריים</span>
+    <div class="f" style="margin-top:12px"><label class="lbl">הערות</label><textarea id="n2" placeholder="פרט ליקויים..."></textarea></div>
+    <div class="photo-section">
+      <div class="photo-section-title">📷 תמונות <span class="badge" id="pb2">0</span></div>
+      <div class="photo-btns">
+        <label class="photo-btn cam" for="ph2c">📷 צלם</label>
+        <label class="photo-btn gal" for="ph2g">🖼 גלריה</label>
+      </div>
+      <input type="file" id="ph2c" accept="image/*" capture="environment" multiple style="display:none" data-sec="2"/>
+      <input type="file" id="ph2g" accept="image/*" multiple style="display:none" data-sec="2"/>
+      <div class="pgrid" id="pg2g"></div>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE 4 -->
+<div class="page" id="pg4">
+  <div class="card">
+    <div class="ctitle">⚙️ 4. תשתיות</div>
+    <div class="cl" id="cl3">
+      <div class="ci" onclick="tog(this)"><div class="cb"></div><div class="cit">כבלים מוגנים בתעלות/צנרת</div></div>
+      <div class="ci" onclick="tog(this)"><div class="cb"></div><div class="cit">תעלות סגורות ומקובעות</div></div>
+      <div class="ci" onclick="tog(this)"><div class="cb"></div><div class="cit">אין כבלים גלויים או רופפים</div></div>
+      <div class="ci" onclick="tog(this)"><div class="cb"></div><div class="cit">מעברי קיר אטומים כנדרש</div></div>
+      <div class="ci" onclick="tog(this)"><div class="cb"></div><div class="cit">האם קיימים כבלים מאריכים בחלל הגן? (אם כן, פרט מיקום בהערות)</div></div>
+    </div>
+    <span class="rtag">📌 תקנות התקנה והפרדה</span>
+    <div class="f" style="margin-top:12px"><label class="lbl">הערות</label><textarea id="n3" placeholder="פרט ליקויים..."></textarea></div>
+    <div class="photo-section">
+      <div class="photo-section-title">📷 תמונות <span class="badge" id="pb3">0</span></div>
+      <div class="photo-btns">
+        <label class="photo-btn cam" for="ph3c">📷 צלם</label>
+        <label class="photo-btn gal" for="ph3g">🖼 גלריה</label>
+      </div>
+      <input type="file" id="ph3c" accept="image/*" capture="environment" multiple style="display:none" data-sec="3"/>
+      <input type="file" id="ph3g" accept="image/*" multiple style="display:none" data-sec="3"/>
+      <div class="pgrid" id="pg3g"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="ctitle">🛑 5. בטיחות כללית</div>
+    <div class="cl" id="cl4">
+      <div class="ci" onclick="tog(this)"><div class="cb"></div><div class="cit">גישה חופשית ללוחות חשמל</div></div>
+      <div class="ci" onclick="tog(this)"><div class="cb"></div><div class="cit">שילוט אזהרה קיים</div></div>
+      <div class="ci" onclick="tog(this)"><div class="cb"></div><div class="cit">אין סכנת מגע ישיר/עקיף גלויה</div></div>
+      <div class="ci" onclick="tog(this)"><div class="cb"></div><div class="cit">ציוד לא מאושר/מאולתר – לא קיים</div></div>
+      <div class="ci" onclick="tog(this)"><div class="cb"></div><div class="cit">אזורים מסוכנים מסומנים ומוגנים</div></div>
+      <div class="ci" onclick="tog(this)"><div class="cb"></div><div class="cit">אישור תקינות למוצרי חשמל – כולל הדבקת מדבקה ייעודית</div></div>
+    </div>
+    <span class="rtag">📌 חוק החשמל + תקנות בטיחות בעבודה</span>
+    <div class="f" style="margin-top:12px"><label class="lbl">הערות</label><textarea id="n4" placeholder="פרט ליקויים..."></textarea></div>
+    <div class="photo-section">
+      <div class="photo-section-title">📷 תמונות <span class="badge" id="pb4">0</span></div>
+      <div class="photo-btns">
+        <label class="photo-btn cam" for="ph4c">📷 צלם</label>
+        <label class="photo-btn gal" for="ph4g">🖼 גלריה</label>
+      </div>
+      <input type="file" id="ph4c" accept="image/*" capture="environment" multiple style="display:none" data-sec="4"/>
+      <input type="file" id="ph4g" accept="image/*" multiple style="display:none" data-sec="4"/>
+      <div class="pgrid" id="pg4g"></div>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE 5 -->
+<div class="page" id="pg5">
+  <div class="card">
+    <div class="ctitle">📊 סיווג ליקויים</div>
+    <label class="lbl" style="margin-bottom:8px">דרגת חומרה</label>
+    <div class="sevrow">
+      <button class="sbtn" id="sb0" onclick="selSev(0)">🔴<br>קריטי<br><small style="font-weight:400">טיפול מיידי</small></button>
+      <button class="sbtn" id="sb1" onclick="selSev(1)">🟡<br>מהותי<br><small style="font-weight:400">ליקוי בטיחותי</small></button>
+      <button class="sbtn" id="sb2" onclick="selSev(2)">🟢<br>קל<br><small style="font-weight:400">תחזוקתי</small></button>
+    </div>
+    <div class="f" style="margin-top:12px"><label class="lbl">תיאור ליקויים</label><textarea id="fDefects" placeholder="פרט כל ליקוי..."></textarea></div>
+    <div class="f"><label class="lbl">תאריך יעד לתיקון</label><input type="date" id="fDeadline"/></div>
+  </div>
+  <div class="card">
+    <div class="ctitle">📌 החלטה סופית <span class="req">*</span></div>
+    <div class="vcol">
+      <button class="vbtn" id="vb0" onclick="selV(0)"><span>✅</span> המתקן תקין לשימוש</button>
+      <button class="vbtn" id="vb1" onclick="selV(1)"><span>🔧</span> המתקן דורש תיקונים</button>
+      <button class="vbtn" id="vb2" onclick="selV(2)"><span>🚫</span> המתקן אינו בטיחותי</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="ctitle">✍️ חתימות</div>
+    <div class="f"><label class="lbl">חתימת הבודק</label>
+      <div class="sig-wrap"><canvas id="sig1" width="640" height="100"></canvas><div class="sig-ghost" id="sg1">חתום כאן</div><button class="sig-clear" onclick="clrSig(1)">נקה</button></div>
+    </div>
+    <div class="f" style="margin-top:14px"><label class="lbl">נציג מזמין העבודה</label><input type="text" id="fRep" placeholder="שם נציג העירייה"/></div>
+    <div class="f"><label class="lbl">חתימת נציג</label>
+      <div class="sig-wrap"><canvas id="sig2" width="640" height="100"></canvas><div class="sig-ghost" id="sg2">חתום כאן</div><button class="sig-clear" onclick="clrSig(2)">נקה</button></div>
+    </div>
+  </div>
+</div>
+
+<div class="navrow">
+  <button class="nb np" id="btnPrev" onclick="nav(-1)" style="display:none">◀ הקודם</button>
+  <button class="nb nn" id="btnNext" onclick="nav(1)">הבא ▶</button>
+</div>
+</div>
+
+<div class="bbar">
+  <button class="ebtn" id="exportBtn" onclick="exportPDF()" style="display:none">⬇ הפקת דוח PDF לארכיב</button>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+var step=0,STEPS=6,verd=-1,sev=-1,signed=[false,false];
+var secPhotos=[[],[],[],[],[]];
+var SCFG=[{i:'🧾',l:'פרטים'},{i:'⚡',l:'לוחות'},{i:'🔌',l:'שקעים'},{i:'💡',l:'תאורה'},{i:'⚙️',l:'תשתיות'},{i:'📌',l:'סיכום'}];
+
+window.onload=function(){
+  document.getElementById('fDate').value=new Date().toISOString().split('T')[0];
+  buildDots(); renderStep(); initSigs();
+  for(var i=0;i<5;i++){
+    (function(s){
+      var c=document.getElementById('ph'+s+'c');
+      var g=document.getElementById('ph'+s+'g');
+      if(c) c.addEventListener('change',function(e){addPhotos(e,s);});
+      if(g) g.addEventListener('change',function(e){addPhotos(e,s);});
+    })(i);
+  }
+};
+
+function buildDots(){
+  var row=document.getElementById('stepsRow'); row.innerHTML='';
+  SCFG.forEach(function(s,i){
+    var el=document.createElement('div'); el.className='sdot'; el.id='sd'+i;
+    el.innerHTML='<div class="scirc">'+s.i+'</div><div class="slbl">'+s.l+'</div>';
+    el.onclick=(function(x){return function(){step=x;renderStep();};})(i);
+    row.appendChild(el);
+  });
+}
+
+function renderStep(){
+  for(var i=0;i<STEPS;i++){
+    var pg=document.getElementById('pg'+i); if(pg) pg.className='page'+(i===step?' active':'');
+    var sd=document.getElementById('sd'+i); if(sd){sd.className='sdot';if(i<step)sd.classList.add('done');if(i===step)sd.classList.add('active');}
+  }
+  var pct=Math.round((step/(STEPS-1))*100);
+  document.getElementById('pFill').style.width=pct+'%';
+  document.getElementById('pTxt').textContent='שלב '+(step+1)+' מתוך '+STEPS;
+  document.getElementById('btnPrev').style.display=step>0?'block':'none';
+  var last=step===STEPS-1;
+  document.getElementById('btnNext').style.display=last?'none':'block';
+  document.getElementById('exportBtn').style.display=last?'block':'none';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function nav(dir){
+  if(dir===1&&step===0){
+    var req=['fDate','fInspector','fLocation','fFacility'];
+    if(req.filter(function(id){return!document.getElementById(id).value.trim();}).length){toast('⚠️ מלא את כל שדות החובה');return;}
+  }
+  var n=step+dir; if(n<0||n>=STEPS)return; step=n; renderStep();
+}
+
+function tog(el){el.classList.toggle('on');}
+
+function getCL(id){
+  return Array.from(document.getElementById(id).querySelectorAll('.ci')).map(function(ci){
+    return{text:ci.querySelector('.cit').textContent.trim(),checked:ci.classList.contains('on')};
+  });
+}
+
+function selV(v){verd=v;['vo','vr','vu'].forEach(function(c,i){document.getElementById('vb'+i).className='vbtn'+(i===v?' '+c:'');});}
+function selSev(s){sev=s;['sc','sm','sl'].forEach(function(c,i){document.getElementById('sb'+i).className='sbtn'+(i===s?' '+c:'');});}
+
+function addPhotos(e,sec){
+  Array.from(e.target.files).forEach(function(f){
+    var r=new FileReader();
+    r.onload=function(ev){secPhotos[sec].push({data:ev.target.result,caption:''});renderGrid(sec);};
+    r.readAsDataURL(f);
+  }); e.target.value='';
+}
+
+function renderGrid(sec){
+  var g=document.getElementById('pg'+sec+'g'); g.innerHTML='';
+  secPhotos[sec].forEach(function(p,i){
+    var d=document.createElement('div'); d.className='pi';
+    d.innerHTML='<img src="'+p.data+'"/><button class="pdel" onclick="delP('+sec+','+i+')">✕</button><div class="pcap"><input type="text" value="'+p.caption+'" placeholder="כיתוב..."/></div>';
+    d.querySelector('input').addEventListener('change',(function(x,y){return function(){secPhotos[x][y].caption=this.value;};})(sec,i));
+    g.appendChild(d);
+  });
+  var b=document.getElementById('pb'+sec); if(b) b.textContent=secPhotos[sec].length;
+}
+
+function delP(s,i){secPhotos[s].splice(i,1);renderGrid(s);}
+
+function initSigs(){
+  [1,2].forEach(function(n){
+    var cv=document.getElementById('sig'+n),ctx=cv.getContext('2d');
+    ctx.strokeStyle='#111';ctx.lineWidth=2.5;ctx.lineCap='round';ctx.lineJoin='round';
+    var drawing=false;
+    function pos(e){var r=cv.getBoundingClientRect(),sx=cv.width/r.width,sy=cv.height/r.height,src=e.touches?e.touches[0]:e;return{x:(src.clientX-r.left)*sx,y:(src.clientY-r.top)*sy};}
+    function show(v){document.getElementById('sg'+n).style.display=v;signed[n-1]=v==='none';}
+    cv.addEventListener('mousedown',function(e){drawing=true;show('none');var p=pos(e);ctx.beginPath();ctx.moveTo(p.x,p.y);});
+    cv.addEventListener('mousemove',function(e){if(!drawing)return;var p=pos(e);ctx.lineTo(p.x,p.y);ctx.stroke();});
+    cv.addEventListener('mouseup',function(){drawing=false;});
+    cv.addEventListener('touchstart',function(e){e.preventDefault();drawing=true;show('none');var p=pos(e);ctx.beginPath();ctx.moveTo(p.x,p.y);},{passive:false});
+    cv.addEventListener('touchmove',function(e){e.preventDefault();if(!drawing)return;var p=pos(e);ctx.lineTo(p.x,p.y);ctx.stroke();},{passive:false});
+    cv.addEventListener('touchend',function(){drawing=false;});
+  });
+}
+function clrSig(n){document.getElementById('sig'+n).getContext('2d').clearRect(0,0,640,100);document.getElementById('sg'+n).style.display='flex';signed[n-1]=false;}
+
+function toast(msg){var t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(function(){t.classList.remove('show');},3000);}
+
+function exportPDF(){
+  if(verd<0){toast('⚠️ בחר החלטה סופית');return;}
+  var btn=document.getElementById('exportBtn');
+  btn.disabled=true; btn.textContent='⏳ מייצר דוח...';
+
+  var payload={
+    date: document.getElementById('fDate').value,
+    inspector: document.getElementById('fInspector').value,
+    location: document.getElementById('fLocation').value,
+    facility: document.getElementById('fFacility').value,
+    size: document.getElementById('fSize').value,
+    rep: document.getElementById('fRep').value,
+    defects: document.getElementById('fDefects').value,
+    deadline: document.getElementById('fDeadline').value,
+    verdict: verd,
+    severity: sev,
+    panels:   getCL('cl0'), notes_panels:   document.getElementById('n0').value,
+    sockets:  getCL('cl1'), notes_sockets:  document.getElementById('n1').value,
+    lighting: getCL('cl2'), notes_lighting: document.getElementById('n2').value,
+    infra:    getCL('cl3'), notes_infra:    document.getElementById('n3').value,
+    safety:   getCL('cl4'), notes_safety:   document.getElementById('n4').value,
+    photos_panels:   secPhotos[0],
+    photos_sockets:  secPhotos[1],
+    photos_lighting: secPhotos[2],
+    photos_infra:    secPhotos[3],
+    photos_safety:   secPhotos[4],
+    sig1: signed[0] ? document.getElementById('sig1').toDataURL('image/png') : '',
+    sig2: signed[1] ? document.getElementById('sig2').toDataURL('image/png') : '',
+  };
+
+  fetch('/generate_pdf',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify(payload)
+  })
+  .then(function(r){
+    if(!r.ok) throw new Error('Server error '+r.status);
+    return r.blob();
+  })
+  .then(function(blob){
+    var url=URL.createObjectURL(blob);
+    var a=document.createElement('a');
+    a.href=url;
+    a.download='inspection_'+payload.date+'.pdf';
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){document.body.removeChild(a);URL.revokeObjectURL(url);},3000);
+    toast('✅ PDF הופק בהצלחה!');
+  })
+  .catch(function(err){toast('❌ '+err.message);})
+  .finally(function(){btn.disabled=false;btn.textContent='⬇ הפקת דוח PDF לארכיב';});
+}
+</script>
+</body>
+</html>
